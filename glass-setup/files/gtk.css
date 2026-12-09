@@ -1,0 +1,6 @@
+/* crimson accents + glass panel text */
+wnck-pager:selected, wnck-pager .selected { background-color: #ff1e2d; border-radius: 10px; }
+wnck-pager { color: #f2f2f5; }
+.xfce4-panel, .xfce4-panel button, .xfce4-panel label { color: #f2f2f5; }
+.xfce4-panel button:checked, .xfce4-panel button:hover { background-color: rgba(255,30,45,0.35); border-radius: 10px; }
+selection, *:selected { background-color: #ff1e2d; color: #fff; }
