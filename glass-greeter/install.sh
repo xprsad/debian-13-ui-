@@ -12,7 +12,7 @@ $S apt-get update
 $S apt-get install -y lightdm curl ca-certificates python3 ffmpeg imagemagick
 
 echo "== nody-greeter =="
-if ! dpkg -s nody-greeter >/dev/null 2>&1; then
+if ! command -v nody-greeter >/dev/null 2>&1; then
   DEB="${NODY_DEB:-}"
   if [ -z "$DEB" ]; then
     DEB=/tmp/nody-greeter.deb
@@ -26,7 +26,15 @@ print(pick[0] if pick else "")')
   fi
   $S apt-get install -y "$DEB"
 fi
-[ -f /usr/share/xgreeters/nody-greeter.desktop ] || { echo "nody-greeter.desktop missing - aborting before touching LightDM config."; exit 1; }
+if [ ! -f /usr/share/xgreeters/nody-greeter.desktop ]; then
+  if command -v nody-greeter >/dev/null 2>&1; then
+    $S mkdir -p /usr/share/xgreeters
+    printf '[Desktop Entry]\nName=Nody Greeter\nComment=Web Greeter\nExec=nody-greeter\nType=Application\n' | $S tee /usr/share/xgreeters/nody-greeter.desktop >/dev/null
+  else
+    echo "nody-greeter binary and .desktop missing - aborting before touching LightDM config."
+    exit 1
+  fi
+fi
 
 echo "== Backups =="
 $S mkdir -p $ST
