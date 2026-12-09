@@ -91,15 +91,6 @@ function conky_left()
       spark(cr, r[2], 110, y, 400, 48, 100)
       text(cr, string.format("%d%%", r[3]), 610, y + 34, 22, 1, 1, 1, 1, true, "r")
     end
-    card(cr, 0, 620, 640, 160)
-    text(cr, "QUICK ACCESS", 30, 656, 13, 1, 0.118, 0.176, 1, true)
-    local q = { { ">_", "Terminal" }, { "▤", "Files" }, { "◉", "Browser" }, { "</>", "Code" } }
-    for i, it in ipairs(q) do
-      local x = 30 + (i-1)*150
-      rr(cr, x, 672, 130, 90, 16); cairo_set_source_rgba(cr, 1, 1, 1, 0.07); cairo_fill(cr)
-      text(cr, it[1], x + 65, 716, 28, 1, 1, 1, 1, true, "c", "DejaVu Sans")
-      text(cr, it[2], x + 65, 746, 13, 1, 1, 1, 0.7, false, "c")
-    end
   end)
 end
 

@@ -86,33 +86,59 @@ mkdir -p "$CFG/autostart"
 printf '[Desktop Entry]\nType=Application\nName=Glass Desktop\nExec=%s/conky-glass/start.sh\nX-GNOME-Autostart-Delay=3\n' "$CFG" > "$CFG/autostart/glass-desktop.desktop"
 
 echo "== Panels =="
-LD="$CFG/xfce4/panel/launcher-20"; rm -rf "$LD"; mkdir -p "$LD"; ITEMS=""; n=1
-add(){ for c in "$@"; do f="/usr/share/applications/$c"; if [ -f "$f" ]; then
-  nm=$(printf '%02d-%s' $n "$c"); cp "$f" "$LD/$nm"; ITEMS="$ITEMS<value type=\"string\" value=\"$nm\"/>"; n=$((n+1)); return; fi; done; }
-add org.xfce.terminal.desktop xfce4-terminal.desktop
-add thunar.desktop org.xfce.thunar.desktop
-add firefox-esr.desktop firefox.desktop
-add code.desktop
-# Direct win10-lab VM launcher
-nm=$(printf '%02d-win10-lab.desktop' $n)
-cat > "$LD/$nm" <<'EOF_VM'
+rm -rf "$CFG/xfce4/panel/launcher-"*
+P2_IDS=""; P2_PLUGS=""; lid=21
+
+add_dock_app() {
+  local desktop_file="$1"
+  local dir="$CFG/xfce4/panel/launcher-$lid"
+  local base
+  base="$(basename "$desktop_file")"
+  mkdir -p "$dir"
+  cp "$desktop_file" "$dir/$base"
+  P2_IDS="$P2_IDS<value type=\"int\" value=\"$lid\"/>"
+  P2_PLUGS="$P2_PLUGS<property name=\"plugin-$lid\" type=\"string\" value=\"launcher\"><property name=\"items\" type=\"array\"><value type=\"string\" value=\"$base\"/></property></property>"
+  lid=$((lid+1))
+}
+
+add_custom_app() {
+  local name="$1" exec_cmd="$2" icon="$3"
+  local dir="$CFG/xfce4/panel/launcher-$lid"
+  local base="$lid-$name.desktop"
+  mkdir -p "$dir"
+  cat > "$dir/$base" <<EOF_D
 [Desktop Entry]
 Type=Application
-Name=win10-lab VM
-Comment=Open Windows 10 Malware Lab VM
-Exec=virt-viewer --connect qemu:///system win10-lab
-Icon=computer
+Name=$name
+Exec=$exec_cmd
+Icon=$icon
 Terminal=false
-EOF_VM
-ITEMS="$ITEMS<value type=\"string\" value=\"$nm\"/>"; n=$((n+1))
-add virt-manager.desktop
-add org.xfce.screenshooter.desktop xfce4-screenshooter.desktop
-add xfce4-taskmanager.desktop
-add org.pulseaudio.pavucontrol.desktop pavucontrol.desktop
-add xfce-settings-manager.desktop
+EOF_D
+  P2_IDS="$P2_IDS<value type=\"int\" value=\"$lid\"/>"
+  P2_PLUGS="$P2_PLUGS<property name=\"plugin-$lid\" type=\"string\" value=\"launcher\"><property name=\"items\" type=\"array\"><value type=\"string\" value=\"$base\"/></property></property>"
+  lid=$((lid+1))
+}
+
+# 1. Home button
+add_custom_app "Home" "thunar $HOME" "user-home"
+# 2. Terminal
+for c in org.xfce.terminal.desktop xfce4-terminal.desktop; do
+  [ -f "/usr/share/applications/$c" ] && { add_dock_app "/usr/share/applications/$c"; break; }
+done
+# 3. Firefox
+for c in firefox-esr.desktop firefox.desktop; do
+  [ -f "/usr/share/applications/$c" ] && { add_dock_app "/usr/share/applications/$c"; break; }
+done
+# 4. Screenshot
+for c in org.xfce.screenshooter.desktop xfce4-screenshooter.desktop; do
+  [ -f "/usr/share/applications/$c" ] && { add_dock_app "/usr/share/applications/$c"; break; }
+done
+# 5. Direct win10-lab VM
+add_custom_app "win10-lab" "virt-viewer --connect qemu:///system win10-lab" "computer"
+# 6. Settings
+[ -f "/usr/share/applications/xfce-settings-manager.desktop" ] && add_dock_app "/usr/share/applications/xfce-settings-manager.desktop"
+
 read W H < <(xrandr | awk '/\*/{split($1,a,"x"); print a[1],a[2]; exit}'); W=${W:-1920}; H=${H:-1080}
-DW=$(( (n - 1) * 56 + 40 )); [ $DW -gt $((W - 80)) ] && DW=$((W - 80))
-DPCT=$((DW*100/W)); DX=$(((W-DW)/2)); DY=$((H-86))
 RPCT=$((420*100/H)); RY=$(((H-420)/2))
 BG='<property name="background-style" type="uint" value="1"/><property name="background-rgba" type="array"><value type="double" value="0.06"/><value type="double" value="0.06"/><value type="double" value="0.08"/><value type="double" value="0.50"/></property>'
 PIDS3=""; PAN3=""; PLUG3=""
@@ -134,29 +160,26 @@ cat > "$CFG/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" <<EOF_X
    <property name="position" type="string" value="p=6;x=0;y=0"/>
    <property name="position-locked" type="bool" value="true"/>
    <property name="length" type="uint" value="100"/><property name="size" type="uint" value="36"/>
-   <property name="plugin-ids" type="array"><value type="int" value="1"/><value type="int" value="2"/><value type="int" value="3"/><value type="int" value="4"/><value type="int" value="5"/><value type="int" value="6"/></property>
+   <property name="plugin-ids" type="array"><value type="int" value="3"/><value type="int" value="2"/><value type="int" value="4"/><value type="int" value="5"/><value type="int" value="6"/></property>
    $BG
   </property>
   <property name="panel-2" type="empty">
-   <property name="position" type="string" value="p=0;x=$DX;y=$DY"/>
+   <property name="position" type="string" value="p=8;x=0;y=0"/>
    <property name="position-locked" type="bool" value="true"/>
-   <property name="length" type="uint" value="$DPCT"/><property name="length-adjust" type="bool" value="false"/>
-   <property name="size" type="uint" value="64"/><property name="icon-size" type="uint" value="44"/>
-   <property name="plugin-ids" type="array"><value type="int" value="30"/><value type="int" value="20"/><value type="int" value="31"/></property>
+   <property name="length" type="uint" value="1"/><property name="length-adjust" type="bool" value="true"/>
+   <property name="size" type="uint" value="52"/><property name="icon-size" type="uint" value="36"/>
+   <property name="plugin-ids" type="array">$P2_IDS</property>
    $BG
   </property>
   $PAN3
  </property>
  <property name="plugins" type="empty">
-  <property name="plugin-1" type="string" value="pager"><property name="rows" type="uint" value="1"/><property name="miniature-view" type="bool" value="false"/></property>
   <property name="plugin-2" type="string" value="separator"><property name="expand" type="bool" value="true"/><property name="style" type="uint" value="0"/></property>
   <property name="plugin-3" type="string" value="whiskermenu"/>
   <property name="plugin-4" type="string" value="systray"/>
   <property name="plugin-5" type="string" value="power-manager-plugin"/>
   <property name="plugin-6" type="string" value="clock"><property name="mode" type="uint" value="2"/><property name="digital-layout" type="uint" value="3"/><property name="digital-time-format" type="string" value="%a %d %b  %H:%M"/></property>
-  <property name="plugin-20" type="string" value="launcher"><property name="items" type="array">$ITEMS</property></property>
-  <property name="plugin-30" type="string" value="separator"><property name="expand" type="bool" value="true"/><property name="style" type="uint" value="0"/></property>
-  <property name="plugin-31" type="string" value="separator"><property name="expand" type="bool" value="true"/><property name="style" type="uint" value="0"/></property>
+  $P2_PLUGS
   $PLUG3
  </property>
 </channel>
