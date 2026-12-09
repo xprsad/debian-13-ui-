@@ -139,6 +139,7 @@ add_custom_app "win10-lab" "virt-viewer --connect qemu:///system win10-lab" "com
 [ -f "/usr/share/applications/xfce-settings-manager.desktop" ] && add_dock_app "/usr/share/applications/xfce-settings-manager.desktop"
 
 read W H < <(xrandr | awk '/\*/{split($1,a,"x"); print a[1],a[2]; exit}'); W=${W:-1920}; H=${H:-1080}
+N_APPS=$((lid - 21)); DW=$((N_APPS * 52 + 12)); DX=$(((W - DW) / 2)); DY=$((H - 62))
 RPCT=$((420*100/H)); RY=$(((H-420)/2))
 BG='<property name="background-style" type="uint" value="1"/><property name="background-rgba" type="array"><value type="double" value="0.06"/><value type="double" value="0.06"/><value type="double" value="0.08"/><value type="double" value="0.50"/></property>'
 PIDS3=""; PAN3=""; PLUG3=""
@@ -164,7 +165,7 @@ cat > "$CFG/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" <<EOF_X
    $BG
   </property>
   <property name="panel-2" type="empty">
-   <property name="position" type="string" value="p=8;x=0;y=0"/>
+   <property name="position" type="string" value="p=0;x=$DX;y=$DY"/>
    <property name="position-locked" type="bool" value="true"/>
    <property name="length" type="uint" value="1"/><property name="length-adjust" type="bool" value="true"/>
    <property name="size" type="uint" value="52"/><property name="icon-size" type="uint" value="36"/>
