@@ -60,7 +60,7 @@ class GlassSearch(Gtk.Window):
 
         mon = Gdk.Display.get_default().get_primary_monitor() or Gdk.Display.get_default().get_monitor(0)
         geo = mon.get_geometry()
-        self.move(geo.x + (geo.width - 520) // 2, geo.y + 44)
+        self.move(geo.x + (geo.width - 520) // 2, geo.y + 82)
 
         css = Gtk.CssProvider()
         css.load_from_data(b"""

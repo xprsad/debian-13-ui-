@@ -178,7 +178,7 @@ cat > "$CFG/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" <<EOF_X
    $BG
   </property>
   <property name="panel-4" type="empty">
-   <property name="position" type="string" value="p=0;x=$SX;y=3"/>
+   <property name="position" type="string" value="p=0;x=$SX;y=46"/>
    <property name="position-locked" type="bool" value="true"/>
    <property name="length" type="uint" value="1"/><property name="length-adjust" type="bool" value="true"/>
    <property name="size" type="uint" value="30"/>
