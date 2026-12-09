@@ -41,6 +41,9 @@ echo "== Theme + media =="
 $S rm -rf "$TDIR"; $S mkdir -p "$TDIR/assets"
 $S cp "$HERE"/theme/index.html "$HERE"/theme/style.css "$HERE"/theme/app.js "$TDIR/"
 TMP=$(mktemp -d)
+if [ -z "${VIDEO:-}" ] && [ -f "$HERE/../Wallpaper (20).mp4" ]; then
+  VIDEO="$HERE/../Wallpaper (20).mp4"
+fi
 if [ -n "${VIDEO:-}" ] && [ -f "$VIDEO" ]; then
   EXT="${VIDEO##*.}"; cp "$VIDEO" "$TMP/bg.$EXT"
   ffmpeg -loglevel error -y -ss 2 -i "$VIDEO" -frames:v 1 "$TMP/bg.jpg" || true
