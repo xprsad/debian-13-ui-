@@ -71,6 +71,7 @@ echo "== Picom =="
 mkdir -p "$CFG/picom"; cp "$SRC/picom.conf" "$CFG/picom/picom.conf"
 
 echo "== Conky & Search =="
+rm -rf "$CFG/conky" "$CFG/autostart/conky-cyber.desktop" "$CFG/autostart/picom.desktop"
 mkdir -p "$CFG/conky-glass"; cp "$SRC/conky/glass.lua" "$CFG/conky-glass/"
 cp "$SRC/searchbar.py" "$CFG/conky-glass/searchbar.py"; chmod +x "$CFG/conky-glass/searchbar.py"
 for s in left right; do sed "s#__HOME__#$HOME#g" "$SRC/conky/$s.conf" > "$CFG/conky-glass/$s.conf"; done
