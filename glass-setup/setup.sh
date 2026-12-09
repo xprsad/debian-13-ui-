@@ -160,7 +160,7 @@ cat > "$CFG/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" <<EOF_X
    <property name="position" type="string" value="p=6;x=0;y=0"/>
    <property name="position-locked" type="bool" value="true"/>
    <property name="length" type="uint" value="100"/><property name="size" type="uint" value="36"/>
-   <property name="plugin-ids" type="array"><value type="int" value="3"/><value type="int" value="2"/><value type="int" value="4"/><value type="int" value="5"/><value type="int" value="6"/></property>
+   <property name="plugin-ids" type="array"><value type="int" value="3"/><value type="int" value="7"/><value type="int" value="2"/><value type="int" value="4"/><value type="int" value="5"/><value type="int" value="6"/></property>
    $BG
   </property>
   <property name="panel-2" type="empty">
@@ -176,6 +176,7 @@ cat > "$CFG/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" <<EOF_X
  <property name="plugins" type="empty">
   <property name="plugin-2" type="string" value="separator"><property name="expand" type="bool" value="true"/><property name="style" type="uint" value="0"/></property>
   <property name="plugin-3" type="string" value="whiskermenu"/>
+  <property name="plugin-7" type="string" value="tasklist"><property name="flat-buttons" type="bool" value="true"/><property name="show-labels" type="bool" value="true"/><property name="grouping" type="uint" value="0"/></property>
   <property name="plugin-4" type="string" value="systray"/>
   <property name="plugin-5" type="string" value="power-manager-plugin"/>
   <property name="plugin-6" type="string" value="clock"><property name="mode" type="uint" value="2"/><property name="digital-layout" type="uint" value="3"/><property name="digital-time-format" type="string" value="%a %d %b  %H:%M"/></property>
