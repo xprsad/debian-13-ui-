@@ -10,7 +10,7 @@ echo "== Packages =="
 sudo apt-get update
 sudo apt-get install -y picom conky-all playerctl arc-theme papirus-icon-theme fonts-inter fonts-dejavu-core \
   imagemagick x11-xserver-utils curl gpg xfce4-whiskermenu-plugin xfce4-power-manager-plugins \
-  xfce4-terminal thunar virt-manager virt-viewer firefox-esr xfce4-settings xfce4-screenshooter xfce4-taskmanager pavucontrol dconf-cli
+  xfce4-terminal thunar virt-manager virt-viewer firefox-esr xfce4-settings xfce4-screenshooter xfce4-taskmanager pavucontrol dconf-cli python3-gi gir1.2-gtk-3.0
 if ! command -v code >/dev/null; then
   curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor --yes -o /usr/share/keyrings/microsoft.gpg
   echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft.gpg] https://packages.microsoft.com/repos/code stable main" | sudo tee /etc/apt/sources.list.d/vscode.list >/dev/null
@@ -70,8 +70,9 @@ for m in $(xrandr | awk '/ connected/{print $1}') 0; do for ws in 0 1 2 3 4; do
 echo "== Picom =="
 mkdir -p "$CFG/picom"; cp "$SRC/picom.conf" "$CFG/picom/picom.conf"
 
-echo "== Conky =="
+echo "== Conky & Search =="
 mkdir -p "$CFG/conky-glass"; cp "$SRC/conky/glass.lua" "$CFG/conky-glass/"
+cp "$SRC/searchbar.py" "$CFG/conky-glass/searchbar.py"; chmod +x "$CFG/conky-glass/searchbar.py"
 for s in left right; do sed "s#__HOME__#$HOME#g" "$SRC/conky/$s.conf" > "$CFG/conky-glass/$s.conf"; done
 cat > "$CFG/conky-glass/start.sh" <<'EOF_ST'
 #!/bin/sh
@@ -119,6 +120,17 @@ EOF_D
   lid=$((lid+1))
 }
 
+# Top-center transparent search pill (plugin-9)
+mkdir -p "$CFG/xfce4/panel/launcher-9"
+cat > "$CFG/xfce4/panel/launcher-9/9-search.desktop" <<EOF_S
+[Desktop Entry]
+Type=Application
+Name=Search apps, files, web...
+Exec=python3 $CFG/conky-glass/searchbar.py
+Icon=system-search
+Terminal=false
+EOF_S
+
 # 1. Home button
 add_custom_app "Home" "thunar $HOME" "user-home"
 # 2. Terminal
@@ -161,11 +173,11 @@ cat > "$CFG/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" <<EOF_X
    <property name="position" type="string" value="p=6;x=0;y=0"/>
    <property name="position-locked" type="bool" value="true"/>
    <property name="length" type="uint" value="100"/><property name="size" type="uint" value="36"/>
-   <property name="plugin-ids" type="array"><value type="int" value="3"/><value type="int" value="7"/><value type="int" value="2"/><value type="int" value="4"/><value type="int" value="5"/><value type="int" value="6"/></property>
+   <property name="plugin-ids" type="array"><value type="int" value="3"/><value type="int" value="7"/><value type="int" value="2"/><value type="int" value="9"/><value type="int" value="8"/><value type="int" value="4"/><value type="int" value="5"/><value type="int" value="6"/></property>
    $BG
   </property>
   <property name="panel-2" type="empty">
-   <property name="position" type="string" value="p=0;x=$DX;y=$DY"/>
+   <property name="position" type="string" value="p=10;x=0;y=0"/>
    <property name="position-locked" type="bool" value="true"/>
    <property name="length" type="uint" value="1"/><property name="length-adjust" type="bool" value="true"/>
    <property name="size" type="uint" value="52"/><property name="icon-size" type="uint" value="36"/>
@@ -176,6 +188,8 @@ cat > "$CFG/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" <<EOF_X
  </property>
  <property name="plugins" type="empty">
   <property name="plugin-2" type="string" value="separator"><property name="expand" type="bool" value="true"/><property name="style" type="uint" value="0"/></property>
+  <property name="plugin-8" type="string" value="separator"><property name="expand" type="bool" value="true"/><property name="style" type="uint" value="0"/></property>
+  <property name="plugin-9" type="string" value="launcher"><property name="show-label" type="bool" value="true"/><property name="items" type="array"><value type="string" value="9-search.desktop"/></property></property>
   <property name="plugin-3" type="string" value="whiskermenu"/>
   <property name="plugin-7" type="string" value="tasklist"><property name="flat-buttons" type="bool" value="true"/><property name="show-labels" type="bool" value="true"/><property name="grouping" type="uint" value="0"/></property>
   <property name="plugin-4" type="string" value="systray"/>
