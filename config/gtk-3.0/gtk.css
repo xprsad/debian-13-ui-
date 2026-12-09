@@ -1,0 +1,45 @@
+/* Debian 13 XFCE — Crimson Dark Glass Panel & System-Wide Theme */
+
+.xfce4-panel,
+.xfce4-panel.background {
+  background-color: rgba(10, 10, 14, 0.76);
+  color: #f4f4f5;
+  border-bottom: 1px solid rgba(255, 30, 45, 0.25);
+}
+
+.xfce4-panel button {
+  color: #9ca3af;
+  border-radius: 6px;
+  transition: all 150ms ease;
+}
+
+.xfce4-panel button:hover {
+  color: #f4f4f5;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.xfce4-panel button:checked,
+.xfce4-panel button:active {
+  color: #ffffff;
+  background-color: rgba(255, 30, 45, 0.16);
+  border-bottom: 2px solid #ff1e2d;
+}
+
+/* Dark glass menus & popovers */
+menu,
+.menu,
+.context-menu,
+popover,
+popover.background {
+  background-color: rgba(12, 12, 16, 0.92);
+  color: #f4f4f5;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 10px;
+}
+
+window,
+dialog,
+.background {
+  background-color: #0b0b0f;
+  color: #f4f4f5;
+}

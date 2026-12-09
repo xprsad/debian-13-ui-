@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Debian 13 XFCE — Crimson Dark Glass UI</title>
+  <style>
+    @layer reset, tokens, base, panels, sidebar, widgets, dock;
+
+    @layer reset {
+      html {
+        box-sizing: border-box;
+        color-scheme: dark;
+      }
+      *, *::before, *::after {
+        box-sizing: inherit;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        font-family: "Inter", "Cantarell", "Noto Sans", system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+        background: #050507;
+        color: #f4f4f5;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+      }
+    }
+
+    @layer tokens {
+      :root {
+        --red: #ff1e2d;
+        --red-soft: rgba(255, 30, 45, 0.16);
+        --red-glow: rgba(255, 30, 45, 0.55);
+        --glass: rgba(10, 10, 14, 0.72);
+        --glass-strong: rgba(8, 8, 12, 0.84);
+        --border: rgba(255, 255, 255, 0.09);
+        --border-red: rgba(255, 30, 45, 0.28);
+        --text: #f4f4f5;
+        --muted: #9ca3af;
+        --dim: #6b7280;
+        --blur: 18px;
+      }
+    }
+
+    @layer base {
+      .desktop {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: #050507;
+      }
+
+      /* Custom SVG/CSS Blood Moon + Citadel scene matching Image 1 */
+      .bg-scene {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        background:
+          radial-gradient(circle at 67% 36%, rgba(220, 20, 40, 0.42) 0%, rgba(120, 10, 22, 0.22) 28%, transparent 58%),
+          radial-gradient(ellipse 90% 50% at 50% 95%, rgba(255, 30, 45, 0.16), transparent 60%),
+          linear-gradient(135deg, #040406 0%, #0b0609 48%, #050507 100%);
+      }
+      .bg-scene svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        pointer-events: none;
+      }
+    }
+
+    @layer panels {
+      .topbar {
+        position: relative;
+        z-index: 30;
+        height: 40px;
+        width: 100%;
+        padding-inline: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(180deg, rgba(10, 10, 14, 0.88), rgba(10, 10, 14, 0.62));
+        backdrop-filter: blur(var(--blur));
+        -webkit-backdrop-filter: blur(var(--blur));
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        font-size: 12.5px;
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+      }
+
+      .brand-logo {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        color: var(--red);
+        filter: drop-shadow(0 0 8px var(--red-glow));
+      }
+
+      .ws-tabs {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+      }
+      .ws-tab {
+        position: relative;
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        color: var(--muted);
+        font-weight: 500;
+        transition: color 0.15s ease;
+      }
+      .ws-tab:hover {
+        color: var(--text);
+      }
+      .ws-tab.is-active {
+        color: var(--text);
+      }
+      .ws-tab.is-active::after {
+        content: "";
+        position: absolute;
+        left: -6px;
+        right: -6px;
+        bottom: 0;
+        height: 2px;
+        background: var(--red);
+        box-shadow: 0 0 10px var(--red), 0 0 20px var(--red-glow);
+      }
+
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        color: #d4d4d8;
+        font-size: 12px;
+      }
+      .sep {
+        width: 1px;
+        height: 14px;
+        background: rgba(255, 255, 255, 0.14);
+      }
+      .bat-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .bat-icon {
+        width: 20px;
+        height: 10px;
+        border: 1.5px solid rgba(255, 255, 255, 0.65);
+        border-radius: 2.5px;
+        padding: 1px;
+        position: relative;
+      }
+      .bat-icon::after {
+        content: "";
+        position: absolute;
+        right: -3.5px;
+        top: 2px;
+        width: 2px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.65);
+        border-radius: 0 1px 1px 0;
+      }
+      .bat-fill {
+        width: 87%;
+        height: 100%;
+        background: var(--red);
+        border-radius: 1px;
+      }
+    }
+
+    @layer sidebar {
+      .left-rail {
+        position: absolute;
+        left: 14px;
+        top: 78px;
+        bottom: 42px;
+        width: 44px;
+        z-index: 25;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 0;
+        background: var(--glass);
+        backdrop-filter: blur(var(--blur));
+        -webkit-backdrop-filter: blur(var(--blur));
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      }
+      .left-rail::after {
+        content: "";
+        position: absolute;
+        left: -1px;
+        bottom: 24px;
+        width: 2px;
+        height: 52px;
+        background: linear-gradient(180deg, transparent, var(--red), transparent);
+        box-shadow: 0 0 10px var(--red-glow);
+      }
+      .rail-icons {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+      }
+      .rail-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        color: #a1a1aa;
+        transition: color 0.15s ease, background-color 0.15s ease;
+      }
+      .rail-btn:hover {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .rail-btn.is-active {
+        color: var(--red);
+        background: var(--red-soft);
+        border: 1px solid rgba(255, 30, 45, 0.4);
+        box-shadow: 0 0 12px rgba(255, 30, 45, 0.25);
+      }
+      .rail-power {
+        color: var(--red);
+        filter: drop-shadow(0 0 6px var(--red-glow));
+      }
+    }
+
+    @layer widgets {
+      .conky-card {
+        position: absolute;
+        z-index: 20;
+        background: var(--glass);
+        backdrop-filter: blur(var(--blur));
+        -webkit-backdrop-filter: blur(var(--blur));
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      }
+
+      /* Hero Clock (Left-Center) */
+      .hero-clock {
+        position: absolute;
+        left: 96px;
+        top: 126px;
+        z-index: 20;
+      }
+      .clock-digits {
+        display: flex;
+        align-items: baseline;
+        font-size: 92px;
+        font-weight: 700;
+        line-height: 0.95;
+        letter-spacing: -0.03em;
+        font-variant-numeric: tabular-nums;
+      }
+      .clock-min {
+        color: var(--red);
+        text-shadow: 0 0 28px rgba(255, 30, 45, 0.45);
+      }
+      .clock-ampm {
+        margin-left: 10px;
+        font-size: 24px;
+        font-weight: 500;
+        color: var(--muted);
+        letter-spacing: 0.02em;
+      }
+      .clock-date {
+        margin-top: 10px;
+        font-size: 20px;
+        font-weight: 400;
+        color: #d4d4d8;
+      }
+      .clock-rule {
+        margin-top: 14px;
+        width: 118px;
+        height: 2.5px;
+        border-radius: 2px;
+        background: var(--red);
+        box-shadow: 0 0 10px var(--red-glow);
+      }
+      .clock-tagline {
+        margin-top: 12px;
+        font-size: 11.5px;
+        letter-spacing: 0.28em;
+        color: var(--muted);
+      }
+      .clock-tagline span {
+        color: var(--red);
+        margin-inline: 6px;
+      }
+
+      /* CPU / RAM / GPU Horizontal Card below clock */
+      .telemetry-bar {
+        left: 96px;
+        top: 332px;
+        width: 392px;
+        padding: 14px 18px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      .tel-col-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .tel-col-val {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text);
+      }
+      .spark-svg {
+        width: 100%;
+        height: 28px;
+        display: block;
+      }
+
+      /* Quick Access Card (Bottom-Left) */
+      .quick-access {
+        left: 96px;
+        bottom: 92px;
+        width: 374px;
+        padding: 14px 18px 16px;
+      }
+      .quick-access::before {
+        content: "";
+        position: absolute;
+        top: -1px;
+        left: 16px;
+        width: 56px;
+        height: 2.5px;
+        background: var(--red);
+        box-shadow: 0 0 10px var(--red-glow);
+      }
+      .qa-title {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #e4e4e7;
+        margin-bottom: 12px;
+      }
+      .qa-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+      .qa-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 6px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        font-size: 11px;
+        color: var(--muted);
+        transition: border-color 0.15s ease, color 0.15s ease;
+      }
+      .qa-item:hover {
+        border-color: var(--border-red);
+        color: var(--text);
+      }
+
+      /* Right Column: Battery Card */
+      .battery-card {
+        right: 22px;
+        top: 66px;
+        width: 218px;
+        padding: 16px 18px 0;
+        overflow: hidden;
+      }
+      .bat-main {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .bat-ring {
+        position: relative;
+        width: 54px;
+        height: 54px;
+        display: grid;
+        place-items: center;
+      }
+      .bat-ring svg {
+        width: 54px;
+        height: 54px;
+        transform: rotate(-90deg);
+      }
+      .bat-bolt {
+        position: absolute;
+        color: var(--red);
+        font-size: 16px;
+      }
+      .bat-pct {
+        font-size: 22px;
+        font-weight: 700;
+      }
+      .bat-sub {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .bat-wave {
+        margin-top: 10px;
+        margin-inline: -18px;
+        height: 24px;
+        display: block;
+      }
+
+      /* Right Column: Network Card */
+      .network-card {
+        right: 22px;
+        top: 218px;
+        width: 218px;
+        padding: 14px 16px;
+      }
+      .net-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+      .net-status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: var(--muted);
+        margin: 4px 0 10px 24px;
+      }
+      .net-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 6px #22c55e;
+      }
+      .net-body {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+      .net-rates {
+        font-size: 11px;
+        line-height: 1.7;
+        color: #d4d4d8;
+      }
+      .net-rates span {
+        color: var(--red);
+        margin-right: 4px;
+      }
+
+      /* Bottom-Right: Media Player Card */
+      .media-card {
+        right: 22px;
+        bottom: 92px;
+        width: 246px;
+        padding: 12px 14px;
+      }
+      .media-top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .album-cover {
+        width: 52px;
+        height: 52px;
+        border-radius: 8px;
+        background:
+          radial-gradient(circle at 40% 35%, rgba(255, 30, 45, 0.75), rgba(30, 5, 10, 0.95));
+        border: 1px solid rgba(255, 30, 45, 0.35);
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+      }
+      .song-name {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .song-artist {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .media-controls {
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-inline: 18px;
+        color: #e4e4e7;
+        font-size: 13px;
+      }
+      .media-track-bar {
+        margin-top: 10px;
+        height: 2.5px;
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 999px;
+        position: relative;
+      }
+      .media-track-fill {
+        width: 54%;
+        height: 100%;
+        background: var(--red);
+        border-radius: 999px;
+        position: relative;
+      }
+      .media-track-fill::after {
+        content: "";
+        position: absolute;
+        right: -3px;
+        top: -2.5px;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--red);
+        box-shadow: 0 0 8px var(--red);
+      }
+    }
+
+    @layer dock {
+      .bottom-dock {
+        position: absolute;
+        left: 50%;
+        bottom: 18px;
+        transform: translateX(-50%);
+        z-index: 30;
+        height: 52px;
+        padding-inline: 18px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: var(--glass-strong);
+        backdrop-filter: blur(var(--blur));
+        -webkit-backdrop-filter: blur(var(--blur));
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      }
+      .bottom-dock::after {
+        content: "";
+        position: absolute;
+        left: 22%;
+        right: 22%;
+        bottom: -1px;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--red), transparent);
+        box-shadow: 0 0 14px var(--red-glow);
+      }
+      .dock-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        transition: transform 0.15s ease;
+      }
+      .dock-icon:hover {
+        transform: translateY(-3px) scale(1.06);
+      }
+      .dock-sep {
+        width: 1px;
+        height: 24px;
+        background: rgba(255, 255, 255, 0.14);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="desktop">
+    <!-- Blood-Red Moon & Citadel Scene -->
+    <div class="bg-scene" aria-hidden="true">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="moonGrad" cx="42%" cy="42%" r="58%">
+            <stop offset="0%" stop-color="#ff4d5a"/>
+            <stop offset="55%" stop-color="#b91c1c"/>
+            <stop offset="100%" stop-color="#2a060b"/>
+          </radialGradient>
+          <linearGradient id="spireGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#17171c"/>
+            <stop offset="100%" stop-color="#050507"/>
+          </linearGradient>
+        </defs>
+        <!-- Giant Red Planet/Moon -->
+        <circle cx="1010" cy="300" r="215" fill="url(#moonGrad)" opacity="0.88"/>
+        <circle cx="1010" cy="300" r="215" fill="none" stroke="#ff1e2d" stroke-opacity="0.28" stroke-width="2"/>
+        <!-- Citadel Spire -->
+        <polygon points="1070,115 1078,340 1098,350 1106,560 1030,560 1042,350 1062,340" fill="url(#spireGrad)"/>
+        <rect x="1067" y="180" width="5" height="90" fill="#ff1e2d" opacity="0.65"/>
+        <ellipse cx="1070" cy="360" rx="180" ry="26" fill="none" stroke="#3f3f46" stroke-width="6" opacity="0.65"/>
+        <!-- Distant Mountains & Cliff -->
+        <path d="M0,720 L180,630 L340,680 L520,580 L680,640 L840,510 L960,550 L1180,590 L1440,540 L1440,900 L0,900 Z" fill="#09090c" opacity="0.92"/>
+        <path d="M560,900 L720,620 L860,575 L1030,665 L1280,900 Z" fill="#050507"/>
+        <!-- Hooded Silhouette -->
+        <path d="M815,582 C815,555 832,535 846,535 C860,535 876,555 878,582 L890,618 L802,620 Z" fill="#040406"/>
+      </svg>
+    </div>
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-logo" title="Applications">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3L3 20h18L12 3z"/>
+            <path d="M12 10l-4 7h8l-4-7z"/>
+          </svg>
+        </div>
+        <nav class="ws-tabs" aria-label="Workspaces">
+          <button class="ws-tab is-active" type="button">Workspaces</button>
+          <button class="ws-tab" type="button">Dev</button>
+          <button class="ws-tab" type="button">Cyber</button>
+          <button class="ws-tab" type="button">Media</button>
+          <button class="ws-tab" type="button">Game</button>
+          <button class="ws-tab" type="button">+</button>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <span>🔍</span>
+        <span class="sep"></span>
+        <span>🔔</span>
+        <span>📶</span>
+        <span>ᛒ</span>
+        <span class="bat-pill">
+          <span class="bat-icon"><span class="bat-fill"></span></span>
+          <span>87%</span>
+        </span>
+        <span class="sep"></span>
+        <span id="top-time">06:14 PM</span>
+      </div>
+    </header>
+
+    <!-- LEFT VERTICAL SIDEBAR -->
+    <aside class="left-rail" aria-label="Sidebar Dock">
+      <div class="rail-icons">
+        <button class="rail-btn is-active" type="button" title="Home">🏠</button>
+        <button class="rail-btn" type="button" title="Terminal">&gt;_</button>
+        <button class="rail-btn" type="button" title="VS Code">⌨</button>
+        <button class="rail-btn" type="button" title="Browser">🌐</button>
+        <button class="rail-btn" type="button" title="Files">📁</button>
+        <button class="rail-btn" type="button" title="Settings">⚙</button>
+        <button class="rail-btn" type="button" title="Discord">💬</button>
+        <button class="rail-btn" type="button" title="YouTube">▶</button>
+        <button class="rail-btn" type="button" title="Spotify">♫</button>
+      </div>
+      <button class="rail-btn rail-power" type="button" title="Power">⏻</button>
+    </aside>
+
+    <!-- HERO CLOCK -->
+    <section class="hero-clock" aria-label="Clock">
+      <div class="clock-digits">
+        <span>06</span><span style="color: #71717a; margin-inline: 2px;">:</span><span class="clock-min">14</span><span class="clock-ampm">PM</span>
+      </div>
+      <div class="clock-date">Saturday, 22 September 2025</div>
+      <div class="clock-rule"></div>
+      <div class="clock-tagline">BUILD<span>•</span>SECURE<span>•</span>EXPLORE</div>
+    </section>
+
+    <!-- CPU / RAM / GPU HORIZONTAL CARD -->
+    <section class="conky-card telemetry-bar" aria-label="System Telemetry">
+      <div>
+        <div class="tel-col-head"><span>CPU</span><span class="tel-col-val">12%</span></div>
+        <svg class="spark-svg" viewBox="0 0 100 30" preserveAspectRatio="none">
+          <polyline fill="none" stroke="#ff1e2d" stroke-width="1.6" points="0,24 12,18 24,22 36,10 48,16 60,12 72,20 84,14 100,19"/>
+        </svg>
+      </div>
+      <div>
+        <div class="tel-col-head"><span>RAM</span><span class="tel-col-val">32%</span></div>
+        <svg class="spark-svg" viewBox="0 0 100 30" preserveAspectRatio="none">
+          <polyline fill="none" stroke="#d4d4d8" stroke-width="1.5" points="0,22 14,19 28,23 42,14 56,18 70,11 85,17 100,15"/>
+        </svg>
+      </div>
+      <div>
+        <div class="tel-col-head"><span>GPU</span><span class="tel-col-val">18%</span></div>
+        <svg class="spark-svg" viewBox="0 0 100 30" preserveAspectRatio="none">
+          <polyline fill="none" stroke="#ff1e2d" stroke-width="1.6" points="0,25 15,20 30,24 45,15 60,18 75,9 88,19 100,16"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- QUICK ACCESS CARD (BOTTOM-LEFT) -->
+    <section class="conky-card quick-access" aria-label="Quick Access">
+      <div class="qa-title">Quick Access</div>
+      <div class="qa-grid">
+        <button class="qa-item" type="button"><span>&lt;/&gt;</span><span>Projects</span></button>
+        <button class="qa-item" type="button"><span>🛡</span><span>Security</span></button>
+        <button class="qa-item" type="button"><span>🛠</span><span>Tools</span></button>
+        <button class="qa-item" type="button"><span>📄</span><span>Docs</span></button>
+      </div>
+    </section>
+
+    <!-- BATTERY CARD (TOP-RIGHT) -->
+    <section class="conky-card battery-card" aria-label="Battery">
+      <div class="bat-main">
+        <div class="bat-ring">
+          <svg viewBox="0 0 54 54">
+            <circle cx="27" cy="27" r="21" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="5"/>
+            <circle cx="27" cy="27" r="21" fill="none" stroke="#ff1e2d" stroke-width="5" stroke-linecap="round" stroke-dasharray="131.9" stroke-dashoffset="17.1"/>
+          </svg>
+          <span class="bat-bolt">⚡</span>
+        </div>
+        <div>
+          <div class="bat-pct">87%</div>
+          <div class="bat-sub">Charging...</div>
+        </div>
+      </div>
+      <svg class="bat-wave" viewBox="0 0 218 24" preserveAspectRatio="none">
+        <path d="M0,18 Q35,8 70,15 T140,12 T218,16 L218,24 L0,24 Z" fill="rgba(255,30,45,0.16)"/>
+        <path d="M0,18 Q35,8 70,15 T140,12 T218,16" fill="none" stroke="#ff1e2d" stroke-width="1.3"/>
+      </svg>
+    </section>
+
+    <!-- NETWORK CARD (MIDDLE-RIGHT) -->
+    <section class="conky-card network-card" aria-label="Network">
+      <div class="net-head"><span>📶</span><span>Network</span></div>
+      <div class="net-status"><span class="net-dot"></span><span>Connected</span></div>
+      <div class="net-body">
+        <div class="net-rates">
+          <div><span>↓</span>12.4 KB/s</div>
+          <div><span>↑</span>8.7 KB/s</div>
+        </div>
+        <svg width="78" height="32" viewBox="0 0 78 32" preserveAspectRatio="none">
+          <path d="M0,26 L12,20 L24,23 L36,12 L48,18 L62,10 L78,19 L78,32 L0,32 Z" fill="rgba(255,30,45,0.2)"/>
+          <polyline fill="none" stroke="#ff1e2d" stroke-width="1.5" points="0,26 12,20 24,23 36,12 48,18 62,10 78,19"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- MEDIA PLAYER CARD (BOTTOM-RIGHT) -->
+    <section class="conky-card media-card" aria-label="Media Player">
+      <div class="media-top">
+        <div class="album-cover">♫</div>
+        <div>
+          <div class="song-name">The Weeknd</div>
+          <div class="song-artist">After Hours</div>
+        </div>
+      </div>
+      <div class="media-controls">
+        <button type="button" aria-label="Previous">⏮</button>
+        <button type="button" id="play-toggle" aria-label="Pause">❚❚</button>
+        <button type="button" aria-label="Next">⏭</button>
+      </div>
+      <div class="media-track-bar">
+        <div class="media-track-fill"></div>
+      </div>
+    </section>
+
+    <!-- BOTTOM FLOATING DOCK -->
+    <nav class="bottom-dock" aria-label="Bottom Dock">
+      <button class="dock-icon" type="button" title="win10-lab / Menu">⊞</button>
+      <span class="dock-sep"></span>
+      <button class="dock-icon" type="button" title="Terminal" style="background: rgba(255,255,255,0.08); font-family: monospace;">&gt;_</button>
+      <button class="dock-icon" type="button" title="VS Code" style="color: #38bdf8;">⌨</button>
+      <button class="dock-icon" type="button" title="Chrome">🌐</button>
+      <button class="dock-icon" type="button" title="Spotify" style="color: #22c55e;">🟢</button>
+      <button class="dock-icon" type="button" title="Discord" style="color: #818cf8;">🎮</button>
+      <button class="dock-icon" type="button" title="Trash">🗑</button>
+    </nav>
+  </div>
+
+  <script>
+    document.querySelectorAll(".ws-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        if (tab.textContent === "+") return;
+        document.querySelectorAll(".ws-tab").forEach(t => t.classList.remove("is-active"));
+        tab.classList.add("is-active");
+      });
+    });
+
+    document.querySelectorAll(".rail-btn:not(.rail-power)").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".rail-btn").forEach(b => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+      });
+    });
+
+    const playBtn = document.getElementById("play-toggle");
+    let isPlaying = true;
+    playBtn.addEventListener("click", () => {
+      isPlaying = !isPlaying;
+      playBtn.textContent = isPlaying ? "❚❚" : "▶";
+    });
+  </script>
+</body>
+</html>

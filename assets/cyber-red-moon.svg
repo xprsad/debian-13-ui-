@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+  <defs>
+    <radialGradient id="bgGlow" cx="67%" cy="35%" r="58%">
+      <stop offset="0%" stop-color="#dc1428" stop-opacity="0.44"/>
+      <stop offset="38%" stop-color="#450810" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#050507" stop-opacity="1"/>
+    </radialGradient>
+    <radialGradient id="moonGrad" cx="42%" cy="42%" r="58%">
+      <stop offset="0%" stop-color="#ff4d5a"/>
+      <stop offset="55%" stop-color="#b91c1c"/>
+      <stop offset="100%" stop-color="#2a060b"/>
+    </radialGradient>
+    <linearGradient id="spireGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#17171c"/>
+      <stop offset="100%" stop-color="#050507"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="#050507"/>
+  <rect width="1920" height="1080" fill="url(#bgGlow)"/>
+  <circle cx="1340" cy="360" r="260" fill="url(#moonGrad)" opacity="0.90"/>
+  <circle cx="1340" cy="360" r="260" fill="none" stroke="#ff1e2d" stroke-opacity="0.30" stroke-width="2.5"/>
+  <polygon points="1420,130 1432,410 1458,425 1470,700 1370,700 1384,425 1410,410" fill="url(#spireGrad)"/>
+  <rect x="1416" y="210" width="7" height="110" fill="#ff1e2d" opacity="0.65"/>
+  <ellipse cx="1420" cy="435" rx="220" ry="32" fill="none" stroke="#3f3f46" stroke-width="7" opacity="0.65"/>
+  <path d="M0,860 L240,755 L460,815 L700,695 L910,765 L1120,610 L1290,660 L1580,710 L1920,650 L1920,1080 L0,1080 Z" fill="#09090c" opacity="0.94"/>
+  <path d="M740,1080 L960,745 L1140,690 L1370,795 L1700,1080 Z" fill="#050507"/>
+  <path d="M1085,700 C1085,668 1106,644 1124,644 C1142,644 1162,668 1165,700 L1180,745 L1068,748 Z" fill="#040406"/>
+</svg>
