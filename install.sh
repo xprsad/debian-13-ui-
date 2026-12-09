@@ -26,7 +26,7 @@ xfconf-query -c xsettings -p /Net/ThemeName -s "Adwaita-dark" --create -t string
 xfconf-query -c xsettings -p /Net/IconThemeName -s "Papirus-Dark" --create -t string
 xfconf-query -c xfwm4 -p /general/use_compositing -s false --create -t bool
 xfconf-query -c xfwm4 -p /general/workspace_count -s 5 --create -t int
-xfconf-query -c xfwm4 -p /general/workspace_names -n -t string -s "Home" -t string -s "Dev" -t string -s "Cyber" -t string -s "Media" -t string -s "Game" || true
+xfconf-query -c xfwm4 -p /general/workspace_names -n -a -t string -s "Home" -t string -s "Dev" -t string -s "Cyber" -t string -s "Media" -t string -s "Game" || true
 
 echo "[4/9] Hiding desktop icons for clean reference layout..."
 xfconf-query -c xfce4-desktop -p /desktop-icons/style -s 0 --create -t int
@@ -47,7 +47,8 @@ for prop in $(xfconf-query -c xfce4-desktop -l | grep "last-image" || true); do
   xfconf-query -c xfce4-desktop -p "$prop" -s "$HOME/Pictures/cyber-red-moon.png"
 done
 
-echo "[7/9] Auto-detecting hardware for Conky widgets..."
+echo "[7/9] Auto-detecting hardware for Apple-style glassmorphic Conky widgets..."
+cp "$REPO_DIR/config/conky/draw_cards.lua" ~/.config/conky/draw_cards.lua
 cp "$REPO_DIR/config/conky/cyber-clock.conf" ~/.config/conky/cyber-clock.conf
 
 BAT_DEV=""
@@ -59,24 +60,30 @@ for b in /sys/class/power_supply/BAT*; do
 done
 
 if [ -n "$BAT_DEV" ]; then
-  BAT_BLOCK="\${color ff1e2d}Battery \${alignr}\${color f4f4f5}\${battery_percent $BAT_DEV}%\n\${color 9ca3af}\${battery_status $BAT_DEV}\n\${color ff1e2d}\${battery_bar 6,220 $BAT_DEV}"
+  BAT_ARG="$BAT_DEV"
+  BAT_PCT="\${battery_percent $BAT_DEV}%"
+  BAT_STATUS="\${battery_status $BAT_DEV}"
 else
-  BAT_BLOCK="\${color ff1e2d}Power \${alignr}\${color f4f4f5}AC Online\n\${color 9ca3af}Desktop / VM Mode"
+  BAT_ARG="NONE"
+  BAT_PCT="AC"
+  BAT_STATUS="Desktop / VM Power"
 fi
 
 NET_IFACE="$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="dev"){print $(i+1); exit}}' || true)"
 if [ -n "$NET_IFACE" ]; then
-  NET_BLOCK="\${color 9ca3af}Interface: $NET_IFACE\n\${color ff1e2d}Down \${color d4d4d8}\${downspeedf $NET_IFACE} KB/s \${alignr}\${color ff1e2d}Up \${color d4d4d8}\${upspeedf $NET_IFACE} KB/s\n\${color ff1e2d}\${downspeedgraph $NET_IFACE 26,220 ff1e2d ff1e2d}"
+  NET_BLOCK="\${color 9ca3af}Interface: $NET_IFACE\n\${color ff1e2d}Down \${color d4d4d8}\${downspeedf $NET_IFACE} KB/s \${alignr}\${color ff1e2d}Up \${color d4d4d8}\${upspeedf $NET_IFACE} KB/s\n\${color ff1e2d}\${downspeedgraph $NET_IFACE 26,216 ff1e2d ff1e2d}"
 else
   NET_BLOCK="\${color 9ca3af}Offline / No active route"
 fi
 
-python3 - "$REPO_DIR/config/conky/cyber-status.conf.tmpl" "$HOME/.config/conky/cyber-status.conf" "$BAT_BLOCK" "$NET_BLOCK" << 'PYEOF'
+python3 - "$REPO_DIR/config/conky/cyber-status.conf.tmpl" "$HOME/.config/conky/cyber-status.conf" "$BAT_ARG" "$BAT_PCT" "$BAT_STATUS" "$NET_BLOCK" << 'PYEOF'
 import sys
-tmpl_path, out_path, bat_block, net_block = sys.argv[1:5]
+tmpl_path, out_path, bat_arg, bat_pct, bat_status, net_block = sys.argv[1:7]
 with open(tmpl_path, "r") as f:
     text = f.read()
-text = text.replace("__BATTERY_BLOCK__", bat_block.replace("\\n", "\n"))
+text = text.replace("__BAT_ARG__", bat_arg)
+text = text.replace("__BAT_PCT__", bat_pct)
+text = text.replace("__BAT_STATUS__", bat_status)
 text = text.replace("__NETWORK_BLOCK__", net_block.replace("\\n", "\n"))
 with open(out_path, "w") as f:
     f.write(text)
@@ -111,10 +118,9 @@ add_launcher() {
   local base
   base="$(basename "$desktop_file")"
   xfconf-query -c xfce4-panel -p "/plugins/plugin-$id" -s "launcher" --create -t string
-  xfconf-query -c xfce4-panel -p "/plugins/plugin-$id/items" -n -t string -s "$base"
+  xfconf-query -c xfce4-panel -p "/plugins/plugin-$id/items" -n -a -t string -s "$base"
 }
 
-# Left & right transparent expanding spacers so dock icons sit centered
 xfconf-query -c xfce4-panel -p /plugins/plugin-20 -s "separator" --create -t string
 xfconf-query -c xfce4-panel -p /plugins/plugin-20/expand -s true --create -t bool
 xfconf-query -c xfce4-panel -p /plugins/plugin-20/style -s 0 --create -t int
@@ -157,11 +163,11 @@ xfconf-query -c xfce4-panel -p /panels/panel-1/length -s 100 --create -t int
 xfconf-query -c xfce4-panel -p /panels/panel-1/size -s 38 --create -t int
 
 xfconf-query -c xfce4-panel -p /panels/panel-2/length -s 100 --create -t int
-xfconf-query -c xfce4-panel -p /panels/panel-2/size -s 46 --create -t int
+xfconf-query -c xfce4-panel -p /panels/panel-2/size -s 48 --create -t int
 xfconf-query -c xfce4-panel -p /panels/panel-2/position -s "p=8;x=0;y=0" --create -t string
 xfconf-query -c xfce4-panel -p /panels/panel-2/position-locked -s true --create -t bool
 # shellcheck disable=SC2086
-xfconf-query -c xfce4-panel -p /panels/panel-2/plugin-ids -n $PANEL2_IDS
+xfconf-query -c xfce4-panel -p /panels/panel-2/plugin-ids -n -a $PANEL2_IDS
 
 pkill -x picom 2>/dev/null || true
 pkill -x conky 2>/dev/null || true
@@ -171,4 +177,4 @@ nohup conky -c ~/.config/conky/cyber-clock.conf >/dev/null 2>&1 &
 nohup conky -c ~/.config/conky/cyber-status.conf >/dev/null 2>&1 &
 xfce4-panel -r
 
-echo "Done! Bottom dock launchers & Crimson Dark Glass UI applied cleanly."
+echo "Done! Apple-style glassmorphic Conky & working bottom dock applied."

@@ -2,15 +2,15 @@ conky.config = {
     alignment = 'top_right',
     gap_x = 24,
     gap_y = 64,
-    minimum_width = 245,
-    maximum_width = 255,
+    minimum_width = 260,
+    maximum_width = 260,
+    minimum_height = 295,
     own_window = true,
     own_window_type = 'normal',
     own_window_hints = 'undecorated,below,sticky,skip_taskbar,skip_pager',
     own_window_argb_visual = true,
-    own_window_argb_value = 185,
-    own_window_colour = '0a0a0e',
-    border_inner_margin = 16,
+    own_window_argb_value = 0,
+    border_inner_margin = 20,
     double_buffer = true,
     use_xft = true,
     override_utf8_locale = true,
@@ -19,16 +19,18 @@ conky.config = {
     update_interval = 2.0,
     draw_shades = false,
     draw_outline = false,
-    draw_borders = true,
-    default_outline_color = '27272a',
+    draw_borders = false,
+    lua_load = '~/.config/conky/draw_cards.lua',
+    lua_draw_hook_pre = 'draw_status_glass __BAT_ARG__',
 };
 
 conky.text = [[
-__BATTERY_BLOCK__
+${goto 84}${voffset 6}${font Noto Sans:bold:size=18}${color f4f4f5}__BAT_PCT__
+${goto 84}${font Noto Sans:size=9}${color 9ca3af}__BAT_STATUS__
 
-${voffset 10}${color 22c55e}* ${color f4f4f5}Network
+${voffset 24}${font Noto Sans:size=10}${color 22c55e}● ${color f4f4f5}Network
 __NETWORK_BLOCK__
 
-${voffset 12}${color ff1e2d}> ${color f4f4f5}Now Playing
+${voffset 14}${color ff1e2d}♫ ${color f4f4f5}Now Playing
 ${color d4d4d8}${execi 3 playerctl metadata --format "{{artist}} - {{title}}" 2>/dev/null || echo "No media playing"}
 ]];
