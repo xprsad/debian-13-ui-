@@ -3,7 +3,7 @@ set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-echo "[1/8] Installing dependencies and removing Plank..."
+echo "[1/9] Installing dependencies and removing Plank..."
 sudo apt-get update -qq
 sudo apt-get install -y \
   conky-all picom playerctl librsvg2-bin \
@@ -13,10 +13,10 @@ pkill -x plank 2>/dev/null || true
 sudo apt-get purge -y plank 2>/dev/null || true
 rm -f ~/.config/autostart/plank.desktop
 
-echo "[2/8] Creating configuration directories..."
-mkdir -p ~/.config/gtk-3.0 ~/.config/gtk-4.0 ~/.config/picom ~/.config/conky ~/.config/autostart ~/.config/xfce4/terminal ~/Pictures
+echo "[2/9] Creating configuration directories..."
+mkdir -p ~/.config/gtk-3.0 ~/.config/gtk-4.0 ~/.config/picom ~/.config/conky ~/.config/autostart ~/.config/xfce4/terminal ~/.config/xfce4/panel ~/Pictures
 
-echo "[3/8] Applying system-wide dark theme & frosted-glass panel CSS..."
+echo "[3/9] Applying system-wide dark theme & frosted-glass panel CSS..."
 cp "$REPO_DIR/config/gtk-3.0/settings.ini" ~/.config/gtk-3.0/settings.ini
 cp "$REPO_DIR/config/gtk-3.0/settings.ini" ~/.config/gtk-4.0/settings.ini
 cp "$REPO_DIR/config/gtk-3.0/gtk.css" ~/.config/gtk-3.0/gtk.css
@@ -28,10 +28,10 @@ xfconf-query -c xfwm4 -p /general/use_compositing -s false --create -t bool
 xfconf-query -c xfwm4 -p /general/workspace_count -s 5 --create -t int
 xfconf-query -c xfwm4 -p /general/workspace_names -n -t string -s "Home" -t string -s "Dev" -t string -s "Cyber" -t string -s "Media" -t string -s "Game" || true
 
-echo "[4/8] Hiding desktop icons for clean reference layout..."
+echo "[4/9] Hiding desktop icons for clean reference layout..."
 xfconf-query -c xfce4-desktop -p /desktop-icons/style -s 0 --create -t int
 
-echo "[5/8] Configuring Picom frosted-glass compositor..."
+echo "[5/9] Configuring Picom frosted-glass compositor..."
 cp "$REPO_DIR/config/picom/picom.conf" ~/.config/picom/picom.conf
 cat << 'EOF' > ~/.config/autostart/picom.desktop
 [Desktop Entry]
@@ -41,13 +41,13 @@ Exec=picom -b --config ~/.config/picom/picom.conf
 OnlyShowIn=XFCE;
 EOF
 
-echo "[6/8] Rendering and applying Crimson Blood-Moon wallpaper..."
+echo "[6/9] Rendering and applying Crimson Blood-Moon wallpaper..."
 rsvg-convert -w 1920 -h 1080 "$REPO_DIR/assets/cyber-red-moon.svg" -o ~/Pictures/cyber-red-moon.png
 for prop in $(xfconf-query -c xfce4-desktop -l | grep "last-image" || true); do
   xfconf-query -c xfce4-desktop -p "$prop" -s "$HOME/Pictures/cyber-red-moon.png"
 done
 
-echo "[7/8] Auto-detecting hardware for Conky widgets..."
+echo "[7/9] Auto-detecting hardware for Conky widgets..."
 cp "$REPO_DIR/config/conky/cyber-clock.conf" ~/.config/conky/cyber-clock.conf
 
 BAT_DEV=""
@@ -90,10 +90,78 @@ Exec=sh -c "sleep 2 && conky -c ~/.config/conky/cyber-clock.conf & conky -c ~/.c
 OnlyShowIn=XFCE;
 EOF
 
-echo "[8/8] Updating XFCE panels to full-width dark glass and restarting services..."
+echo "[8/9] Building working bottom dock launchers on XFCE Panel 2..."
+find_desktop() {
+  for candidate in "$@"; do
+    if [ -f "/usr/share/applications/$candidate" ]; then
+      echo "/usr/share/applications/$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+add_launcher() {
+  local id="$1"
+  local desktop_file="$2"
+  local dir="$HOME/.config/xfce4/panel/launcher-$id"
+  rm -rf "$dir"
+  mkdir -p "$dir"
+  cp "$desktop_file" "$dir/"
+  local base
+  base="$(basename "$desktop_file")"
+  xfconf-query -c xfce4-panel -p "/plugins/plugin-$id" -s "launcher" --create -t string
+  xfconf-query -c xfce4-panel -p "/plugins/plugin-$id/items" -n -t string -s "$base"
+}
+
+# Left & right transparent expanding spacers so dock icons sit centered
+xfconf-query -c xfce4-panel -p /plugins/plugin-20 -s "separator" --create -t string
+xfconf-query -c xfce4-panel -p /plugins/plugin-20/expand -s true --create -t bool
+xfconf-query -c xfce4-panel -p /plugins/plugin-20/style -s 0 --create -t int
+
+xfconf-query -c xfce4-panel -p /plugins/plugin-27 -s "separator" --create -t string
+xfconf-query -c xfce4-panel -p /plugins/plugin-27/expand -s true --create -t bool
+xfconf-query -c xfce4-panel -p /plugins/plugin-27/style -s 0 --create -t int
+
+PANEL2_IDS="-t int -s 20"
+
+if f="$(find_desktop xfce4-terminal.desktop)"; then
+  add_launcher 21 "$f"
+  PANEL2_IDS="$PANEL2_IDS -t int -s 21"
+fi
+if f="$(find_desktop thunar.desktop org.xfce.Thunar.desktop)"; then
+  add_launcher 22 "$f"
+  PANEL2_IDS="$PANEL2_IDS -t int -s 22"
+fi
+if f="$(find_desktop firefox-esr.desktop firefox.desktop google-chrome.desktop chromium.desktop)"; then
+  add_launcher 23 "$f"
+  PANEL2_IDS="$PANEL2_IDS -t int -s 23"
+fi
+if f="$(find_desktop code.desktop org.xfce.mousepad.desktop mousepad.desktop)"; then
+  add_launcher 24 "$f"
+  PANEL2_IDS="$PANEL2_IDS -t int -s 24"
+fi
+if f="$(find_desktop virt-manager.desktop)"; then
+  add_launcher 25 "$f"
+  PANEL2_IDS="$PANEL2_IDS -t int -s 25"
+fi
+if f="$(find_desktop xfce-settings-manager.desktop xfce4-settings-editor.desktop)"; then
+  add_launcher 26 "$f"
+  PANEL2_IDS="$PANEL2_IDS -t int -s 26"
+fi
+
+PANEL2_IDS="$PANEL2_IDS -t int -s 27"
+
+echo "[9/9] Updating XFCE panels to full-width dark glass and restarting services..."
 xfconf-query -c xfce4-panel -p /panels/panel-1/length -s 100 --create -t int
 xfconf-query -c xfce4-panel -p /panels/panel-1/size -s 38 --create -t int
-xfconf-query -c xfce4-panel -p /panels/panel-2/length -s 100 --create -t int || true
+
+xfconf-query -c xfce4-panel -p /panels/panel-2/length -s 100 --create -t int
+xfconf-query -c xfce4-panel -p /panels/panel-2/size -s 46 --create -t int
+xfconf-query -c xfce4-panel -p /panels/panel-2/position -s "p=8;x=0;y=0" --create -t string
+xfconf-query -c xfce4-panel -p /panels/panel-2/position-locked -s true --create -t bool
+# shellcheck disable=SC2086
+xfconf-query -c xfce4-panel -p /panels/panel-2/plugin-ids -n $PANEL2_IDS
 
 pkill -x picom 2>/dev/null || true
 pkill -x conky 2>/dev/null || true
@@ -103,4 +171,4 @@ nohup conky -c ~/.config/conky/cyber-clock.conf >/dev/null 2>&1 &
 nohup conky -c ~/.config/conky/cyber-status.conf >/dev/null 2>&1 &
 xfce4-panel -r
 
-echo "Done! Crimson Dark Glass UI applied cleanly. Your original config is safe in ~/xfce-backup/."
+echo "Done! Bottom dock launchers & Crimson Dark Glass UI applied cleanly."
