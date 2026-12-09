@@ -73,6 +73,7 @@ end
 
 function conky_left()
   with_cr(function(cr)
+    cairo_scale(cr, 0.78, 0.78)
     tick = tick + 1
     local cpu = tonumber(conky_parse("${cpu cpu0}")) or 0
     local ram = tonumber(conky_parse("${memperc}")) or 0
@@ -97,18 +98,21 @@ end
 local mc = { t = "", a = "", s = "", p = 0 }
 function conky_right()
   with_cr(function(cr)
+    cairo_scale(cr, 0.78, 0.78)
     tick = tick + 1
     -- battery
     card(cr, 0, 0, 360, 250)
     local c, st = bat(); local cx, cy, rad = 95, 125, 60
     cairo_set_source_rgba(cr, 1, 1, 1, 0.10); cairo_set_line_width(cr, 12); cairo_arc(cr, cx, cy, rad, 0, 2*PI); cairo_stroke(cr)
     if c then
+      local br, bg, bb = 1, 0.118, 0.176
+      if c >= 30 then br, bg, bb = 0.133, 0.773, 0.369 end
       for _, g in ipairs({ { 26, 0.10 }, { 18, 0.18 }, { 12, 1 } }) do
-        cairo_set_source_rgba(cr, 1, 0.118, 0.176, g[2]); cairo_set_line_width(cr, g[1]); cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND)
+        cairo_set_source_rgba(cr, br, bg, bb, g[2]); cairo_set_line_width(cr, g[1]); cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND)
         cairo_arc(cr, cx, cy, rad, -PI/2, -PI/2 + 2*PI*c/100); cairo_stroke(cr)
       end
       -- Crisp Cairo lightning/battery icon inside ring
-      cairo_set_source_rgba(cr, 1, 0.118, 0.176, 1)
+      cairo_set_source_rgba(cr, br, bg, bb, 1)
       cairo_move_to(cr, cx + 3, cy - 28)
       cairo_line_to(cr, cx - 8, cy - 11)
       cairo_line_to(cr, cx - 1, cy - 11)

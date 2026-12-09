@@ -152,6 +152,7 @@ add_custom_app "win10-lab" "virt-viewer --connect qemu:///system win10-lab" "com
 
 read W H < <(xrandr | awk '/\*/{split($1,a,"x"); print a[1],a[2]; exit}'); W=${W:-1920}; H=${H:-1080}
 N_APPS=$((lid - 21)); DW=$((N_APPS * 52 + 12)); DX=$(((W - DW) / 2)); DY=$((H - 62))
+SX=$(((W - 220) / 2))
 RPCT=$((420*100/H)); RY=$(((H-420)/2))
 BG='<property name="background-style" type="uint" value="1"/><property name="background-rgba" type="array"><value type="double" value="0.06"/><value type="double" value="0.06"/><value type="double" value="0.08"/><value type="double" value="0.50"/></property>'
 PIDS3=""; PAN3=""; PLUG3=""
@@ -167,14 +168,22 @@ cat > "$CFG/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" <<EOF_X
 <channel name="xfce4-panel" version="1.0">
  <property name="configver" type="int" value="2"/>
  <property name="panels" type="array">
-  <value type="int" value="1"/><value type="int" value="2"/>$PIDS3
+  <value type="int" value="1"/><value type="int" value="2"/><value type="int" value="4"/>$PIDS3
   <property name="dark-mode" type="bool" value="true"/>
   <property name="panel-1" type="empty">
    <property name="position" type="string" value="p=6;x=0;y=0"/>
    <property name="position-locked" type="bool" value="true"/>
    <property name="length" type="uint" value="100"/><property name="size" type="uint" value="36"/>
-   <property name="plugin-ids" type="array"><value type="int" value="3"/><value type="int" value="7"/><value type="int" value="2"/><value type="int" value="9"/><value type="int" value="8"/><value type="int" value="4"/><value type="int" value="5"/><value type="int" value="6"/></property>
+   <property name="plugin-ids" type="array"><value type="int" value="3"/><value type="int" value="7"/><value type="int" value="2"/><value type="int" value="4"/><value type="int" value="5"/><value type="int" value="6"/></property>
    $BG
+  </property>
+  <property name="panel-4" type="empty">
+   <property name="position" type="string" value="p=0;x=$SX;y=3"/>
+   <property name="position-locked" type="bool" value="true"/>
+   <property name="length" type="uint" value="1"/><property name="length-adjust" type="bool" value="true"/>
+   <property name="size" type="uint" value="30"/>
+   <property name="plugin-ids" type="array"><value type="int" value="9"/></property>
+   <property name="background-style" type="uint" value="1"/><property name="background-rgba" type="array"><value type="double" value="0.06"/><value type="double" value="0.06"/><value type="double" value="0.08"/><value type="double" value="0.0"/></property>
   </property>
   <property name="panel-2" type="empty">
    <property name="position" type="string" value="p=10;x=0;y=0"/>
