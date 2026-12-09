@@ -3,7 +3,7 @@ set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-echo "[1/7] Installing dependencies and removing Plank..."
+echo "[1/8] Installing dependencies and removing Plank..."
 sudo apt-get update -qq
 sudo apt-get install -y \
   conky-all picom playerctl librsvg2-bin \
@@ -13,19 +13,25 @@ pkill -x plank 2>/dev/null || true
 sudo apt-get purge -y plank 2>/dev/null || true
 rm -f ~/.config/autostart/plank.desktop
 
-echo "[2/7] Creating configuration directories..."
-mkdir -p ~/.config/gtk-3.0 ~/.config/gtk-4.0 ~/.config/picom ~/.config/conky ~/.config/autostart ~/Pictures
+echo "[2/8] Creating configuration directories..."
+mkdir -p ~/.config/gtk-3.0 ~/.config/gtk-4.0 ~/.config/picom ~/.config/conky ~/.config/autostart ~/.config/xfce4/terminal ~/Pictures
 
-echo "[3/7] Applying system-wide dark theme & frosted-glass panel CSS..."
+echo "[3/8] Applying system-wide dark theme & frosted-glass panel CSS..."
 cp "$REPO_DIR/config/gtk-3.0/settings.ini" ~/.config/gtk-3.0/settings.ini
 cp "$REPO_DIR/config/gtk-3.0/settings.ini" ~/.config/gtk-4.0/settings.ini
 cp "$REPO_DIR/config/gtk-3.0/gtk.css" ~/.config/gtk-3.0/gtk.css
+cp "$REPO_DIR/config/xfce4/terminal/terminalrc" ~/.config/xfce4/terminal/terminalrc
 
 xfconf-query -c xsettings -p /Net/ThemeName -s "Adwaita-dark" --create -t string
 xfconf-query -c xsettings -p /Net/IconThemeName -s "Papirus-Dark" --create -t string
 xfconf-query -c xfwm4 -p /general/use_compositing -s false --create -t bool
+xfconf-query -c xfwm4 -p /general/workspace_count -s 5 --create -t int
+xfconf-query -c xfwm4 -p /general/workspace_names -n -t string -s "Home" -t string -s "Dev" -t string -s "Cyber" -t string -s "Media" -t string -s "Game" || true
 
-echo "[4/7] Configuring Picom frosted-glass compositor..."
+echo "[4/8] Hiding desktop icons for clean reference layout..."
+xfconf-query -c xfce4-desktop -p /desktop-icons/style -s 0 --create -t int
+
+echo "[5/8] Configuring Picom frosted-glass compositor..."
 cp "$REPO_DIR/config/picom/picom.conf" ~/.config/picom/picom.conf
 cat << 'EOF' > ~/.config/autostart/picom.desktop
 [Desktop Entry]
@@ -35,13 +41,13 @@ Exec=picom -b --config ~/.config/picom/picom.conf
 OnlyShowIn=XFCE;
 EOF
 
-echo "[5/7] Rendering and applying Crimson Blood-Moon wallpaper..."
+echo "[6/8] Rendering and applying Crimson Blood-Moon wallpaper..."
 rsvg-convert -w 1920 -h 1080 "$REPO_DIR/assets/cyber-red-moon.svg" -o ~/Pictures/cyber-red-moon.png
 for prop in $(xfconf-query -c xfce4-desktop -l | grep "last-image" || true); do
   xfconf-query -c xfce4-desktop -p "$prop" -s "$HOME/Pictures/cyber-red-moon.png"
 done
 
-echo "[6/7] Auto-detecting hardware for front-layer Conky widgets..."
+echo "[7/8] Auto-detecting hardware for Conky widgets..."
 cp "$REPO_DIR/config/conky/cyber-clock.conf" ~/.config/conky/cyber-clock.conf
 
 BAT_DEV=""
@@ -53,14 +59,14 @@ for b in /sys/class/power_supply/BAT*; do
 done
 
 if [ -n "$BAT_DEV" ]; then
-  BAT_BLOCK="\${color ff1e2d}⚡ Battery \${alignr}\${color f4f4f5}\${battery_percent $BAT_DEV}%\n\${color 9ca3af}\${battery_status $BAT_DEV}\n\${color ff1e2d}\${battery_bar 6,220 $BAT_DEV}"
+  BAT_BLOCK="\${color ff1e2d}Battery \${alignr}\${color f4f4f5}\${battery_percent $BAT_DEV}%\n\${color 9ca3af}\${battery_status $BAT_DEV}\n\${color ff1e2d}\${battery_bar 6,220 $BAT_DEV}"
 else
-  BAT_BLOCK="\${color ff1e2d}⚡ Power \${alignr}\${color f4f4f5}AC Online\n\${color 9ca3af}Desktop / VM Mode"
+  BAT_BLOCK="\${color ff1e2d}Power \${alignr}\${color f4f4f5}AC Online\n\${color 9ca3af}Desktop / VM Mode"
 fi
 
 NET_IFACE="$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="dev"){print $(i+1); exit}}' || true)"
 if [ -n "$NET_IFACE" ]; then
-  NET_BLOCK="\${color 9ca3af}Interface: $NET_IFACE\n\${color ff1e2d}↓ \${color d4d4d8}\${downspeedf $NET_IFACE} KB/s \${alignr}\${color ff1e2d}↑ \${color d4d4d8}\${upspeedf $NET_IFACE} KB/s\n\${color ff1e2d}\${downspeedgraph $NET_IFACE 26,220 ff1e2d ff1e2d}"
+  NET_BLOCK="\${color 9ca3af}Interface: $NET_IFACE\n\${color ff1e2d}Down \${color d4d4d8}\${downspeedf $NET_IFACE} KB/s \${alignr}\${color ff1e2d}Up \${color d4d4d8}\${upspeedf $NET_IFACE} KB/s\n\${color ff1e2d}\${downspeedgraph $NET_IFACE 26,220 ff1e2d ff1e2d}"
 else
   NET_BLOCK="\${color 9ca3af}Offline / No active route"
 fi
@@ -84,7 +90,7 @@ Exec=sh -c "sleep 2 && conky -c ~/.config/conky/cyber-clock.conf & conky -c ~/.c
 OnlyShowIn=XFCE;
 EOF
 
-echo "[7/7] Updating XFCE panels to full-width dark glass and starting services..."
+echo "[8/8] Updating XFCE panels to full-width dark glass and restarting services..."
 xfconf-query -c xfce4-panel -p /panels/panel-1/length -s 100 --create -t int
 xfconf-query -c xfce4-panel -p /panels/panel-1/size -s 38 --create -t int
 xfconf-query -c xfce4-panel -p /panels/panel-2/length -s 100 --create -t int || true

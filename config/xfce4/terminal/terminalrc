@@ -1,0 +1,17 @@
+[Configuration]
+ColorForeground=#f4f4f5
+ColorBackground=#0b0b0f
+ColorCursor=#ff1e2d
+ColorPalette=#0b0b0f;#ff1e2d;#22c55e;#fbbf24;#38bdf8;#a78bfa;#2dd4bf;#d4d4d8;#52525b;#ff4d5a;#4ade80;#fcd34d;#7dd3fc;#c4b5fd;#5eead4;#ffffff
+FontName=JetBrains Mono 10
+MiscAlwaysShowTabs=FALSE
+MiscBell=FALSE
+MiscBordersDirty=TRUE
+MiscCursorBlinks=TRUE
+MiscCursorShape=TERMINAL_CURSOR_SHAPE_IBEAM
+MiscDefaultGeometry=100x28
+MiscMenubarDefault=FALSE
+MiscHighlightUrls=TRUE
+ScrollingUnlimited=TRUE
+BackgroundMode=TERMINAL_BACKGROUND_TRANSPARENT
+BackgroundDarkness=0.88
