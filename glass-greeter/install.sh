@@ -24,7 +24,7 @@ print(pick[0] if pick else "")')
     [ -n "$URL" ] || { echo "Could not find a nody-greeter .deb. Download one from github.com/JezerM/nody-greeter/releases and run: NODY_DEB=/path/file.deb bash install.sh"; exit 1; }
     curl -fL "$URL" -o "$DEB"
   fi
-  $S apt-get install -y "$DEB"
+  $S apt install -y "$DEB" || { $S dpkg -i "$DEB"; $S apt-get install -f -y; }
   NODY_BIN="$(command -v nody-greeter 2>/dev/null || find /opt /usr -maxdepth 4 \( -type f -o -type l \) -name nody-greeter 2>/dev/null | head -1 || true)"
 fi
 if [ ! -f /usr/share/xgreeters/nody-greeter.desktop ]; then
