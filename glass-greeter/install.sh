@@ -12,8 +12,8 @@ $S apt-get update
 $S apt-get install -y lightdm curl ca-certificates python3 ffmpeg imagemagick
 
 echo "== nody-greeter =="
-NODY_BIN="$(command -v nody-greeter 2>/dev/null || find /opt /usr -maxdepth 4 -type f -name nody-greeter 2>/dev/null | head -1 || true)"
-if [ -z "$NODY_BIN" ] && ! dpkg -s nody-greeter >/dev/null 2>&1; then
+NODY_BIN="$(command -v nody-greeter 2>/dev/null || find /opt /usr -maxdepth 4 \( -type f -o -type l \) -name nody-greeter 2>/dev/null | head -1 || true)"
+if [ -z "$NODY_BIN" ]; then
   DEB="${NODY_DEB:-/tmp/nody-greeter.deb}"
   if [ ! -f "$DEB" ]; then
     URL=$(curl -fsSL https://api.github.com/repos/JezerM/nody-greeter/releases/latest | python3 -c '
@@ -25,7 +25,7 @@ print(pick[0] if pick else "")')
     curl -fL "$URL" -o "$DEB"
   fi
   $S apt-get install -y "$DEB"
-  NODY_BIN="$(command -v nody-greeter 2>/dev/null || find /opt /usr -maxdepth 4 -type f -name nody-greeter 2>/dev/null | head -1 || true)"
+  NODY_BIN="$(command -v nody-greeter 2>/dev/null || find /opt /usr -maxdepth 4 \( -type f -o -type l \) -name nody-greeter 2>/dev/null | head -1 || true)"
 fi
 if [ ! -f /usr/share/xgreeters/nody-greeter.desktop ]; then
   if [ -n "$NODY_BIN" ]; then
