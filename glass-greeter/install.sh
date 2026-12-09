@@ -12,10 +12,10 @@ $S apt-get update
 $S apt-get install -y lightdm curl ca-certificates python3 ffmpeg imagemagick
 
 echo "== nody-greeter =="
-if ! command -v nody-greeter >/dev/null 2>&1; then
-  DEB="${NODY_DEB:-}"
-  if [ -z "$DEB" ]; then
-    DEB=/tmp/nody-greeter.deb
+NODY_BIN="$(command -v nody-greeter 2>/dev/null || find /opt /usr -maxdepth 4 -type f -name nody-greeter 2>/dev/null | head -1 || true)"
+if [ -z "$NODY_BIN" ] && ! dpkg -s nody-greeter >/dev/null 2>&1; then
+  DEB="${NODY_DEB:-/tmp/nody-greeter.deb}"
+  if [ ! -f "$DEB" ]; then
     URL=$(curl -fsSL https://api.github.com/repos/JezerM/nody-greeter/releases/latest | python3 -c '
 import sys,json
 a=[x["browser_download_url"] for x in json.load(sys.stdin)["assets"] if x["name"].endswith(".deb")]
@@ -25,11 +25,12 @@ print(pick[0] if pick else "")')
     curl -fL "$URL" -o "$DEB"
   fi
   $S apt-get install -y "$DEB"
+  NODY_BIN="$(command -v nody-greeter 2>/dev/null || find /opt /usr -maxdepth 4 -type f -name nody-greeter 2>/dev/null | head -1 || true)"
 fi
 if [ ! -f /usr/share/xgreeters/nody-greeter.desktop ]; then
-  if command -v nody-greeter >/dev/null 2>&1; then
+  if [ -n "$NODY_BIN" ]; then
     $S mkdir -p /usr/share/xgreeters
-    printf '[Desktop Entry]\nName=Nody Greeter\nComment=Web Greeter\nExec=nody-greeter\nType=Application\n' | $S tee /usr/share/xgreeters/nody-greeter.desktop >/dev/null
+    printf '[Desktop Entry]\nName=Nody Greeter\nComment=Web Greeter\nExec=%s\nType=Application\n' "$NODY_BIN" | $S tee /usr/share/xgreeters/nody-greeter.desktop >/dev/null
   else
     echo "nody-greeter binary and .desktop missing - aborting before touching LightDM config."
     exit 1
