@@ -13,8 +13,7 @@ local function rr(cr, x, y, w, h, r)
   cairo_close_path(cr)
 end
 local function card(cr, x, y, w, h)
-  rr(cr, x, y, w, h, 22); cairo_set_source_rgba(cr, 0.07, 0.07, 0.09, 0.50); cairo_fill_preserve(cr)
-  cairo_set_source_rgba(cr, 1, 1, 1, 0.14); cairo_set_line_width(cr, 1); cairo_stroke(cr)
+  -- Simple borderless layout (no glass window boxes)
 end
 local function text(cr, s, x, y, size, r, g, b, a, bold, align, font)
   cairo_select_font_face(cr, font or "Inter", CAIRO_FONT_SLANT_NORMAL, bold and CAIRO_FONT_WEIGHT_BOLD or CAIRO_FONT_WEIGHT_NORMAL)
@@ -84,7 +83,6 @@ function conky_left()
     text(cr, os.date("%M"), 36 + w + 6, 200, 170, 1, 0.118, 0.176, 1, true)
     text(cr, os.date("%A, %d %B"):upper(), 40, 245, 24, 1, 1, 1, 0.85, false)
     cairo_rectangle(cr, 40, 268, 120, 4); cairo_set_source_rgba(cr, 1, 0.118, 0.176, 1); cairo_fill(cr)
-    text(cr, "BUILD • SECURE • EXPLORE", 40, 306, 17, 1, 1, 1, 0.65, true)
     card(cr, 0, 350, 640, 250)
     local rows = { { "CPU", H.cpu, cpu }, { "RAM", H.ram, ram }, { "GPU", H.gpu, cache.gpu or 0 } }
     for i, r in ipairs(rows) do
@@ -118,7 +116,17 @@ function conky_right()
         cairo_set_source_rgba(cr, 1, 0.118, 0.176, g[2]); cairo_set_line_width(cr, g[1]); cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND)
         cairo_arc(cr, cx, cy, rad, -PI/2, -PI/2 + 2*PI*c/100); cairo_stroke(cr)
       end
-      text(cr, c .. "%", cx, cy + 9, 28, 1, 1, 1, 1, true, "c")
+      -- Crisp Cairo lightning/battery icon inside ring
+      cairo_set_source_rgba(cr, 1, 0.118, 0.176, 1)
+      cairo_move_to(cr, cx + 3, cy - 28)
+      cairo_line_to(cr, cx - 8, cy - 11)
+      cairo_line_to(cr, cx - 1, cy - 11)
+      cairo_line_to(cr, cx - 4, cy + 2)
+      cairo_line_to(cr, cx + 8, cy - 14)
+      cairo_line_to(cr, cx + 1, cy - 14)
+      cairo_close_path(cr)
+      cairo_fill(cr)
+      text(cr, c .. "%", cx, cy + 24, 22, 1, 1, 1, 1, true, "c")
     else text(cr, "AC", cx, cy + 9, 28, 1, 1, 1, 1, true, "c") end
     text(cr, "BATTERY", 190, 100, 13, 1, 0.118, 0.176, 1, true)
     text(cr, (st or "Plugged in"), 190, 135, 22, 1, 1, 1, 1, true)

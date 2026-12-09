@@ -10,7 +10,7 @@ echo "== Packages =="
 sudo apt-get update
 sudo apt-get install -y picom conky-all playerctl arc-theme papirus-icon-theme fonts-inter fonts-dejavu-core \
   imagemagick x11-xserver-utils curl gpg xfce4-whiskermenu-plugin xfce4-power-manager-plugins \
-  xfce4-terminal thunar virt-manager firefox-esr xfce4-settings dconf-cli
+  xfce4-terminal thunar virt-manager virt-viewer firefox-esr xfce4-settings xfce4-screenshooter xfce4-taskmanager pavucontrol dconf-cli
 if ! command -v code >/dev/null; then
   curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor --yes -o /usr/share/keyrings/microsoft.gpg
   echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft.gpg] https://packages.microsoft.com/repos/code stable main" | sudo tee /etc/apt/sources.list.d/vscode.list >/dev/null
@@ -93,10 +93,26 @@ add org.xfce.terminal.desktop xfce4-terminal.desktop
 add thunar.desktop org.xfce.thunar.desktop
 add firefox-esr.desktop firefox.desktop
 add code.desktop
+# Direct win10-lab VM launcher
+nm=$(printf '%02d-win10-lab.desktop' $n)
+cat > "$LD/$nm" <<'EOF_VM'
+[Desktop Entry]
+Type=Application
+Name=win10-lab VM
+Comment=Open Windows 10 Malware Lab VM
+Exec=virt-viewer --connect qemu:///system win10-lab
+Icon=computer
+Terminal=false
+EOF_VM
+ITEMS="$ITEMS<value type=\"string\" value=\"$nm\"/>"; n=$((n+1))
 add virt-manager.desktop
+add org.xfce.screenshooter.desktop xfce4-screenshooter.desktop
+add xfce4-taskmanager.desktop
+add org.pulseaudio.pavucontrol.desktop pavucontrol.desktop
 add xfce-settings-manager.desktop
 read W H < <(xrandr | awk '/\*/{split($1,a,"x"); print a[1],a[2]; exit}'); W=${W:-1920}; H=${H:-1080}
-DW=440; DPCT=$((DW*100/W)); DX=$(((W-DW)/2)); DY=$((H-86))
+DW=$(( (n - 1) * 56 + 40 )); [ $DW -gt $((W - 80)) ] && DW=$((W - 80))
+DPCT=$((DW*100/W)); DX=$(((W-DW)/2)); DY=$((H-86))
 RPCT=$((420*100/H)); RY=$(((H-420)/2))
 BG='<property name="background-style" type="uint" value="1"/><property name="background-rgba" type="array"><value type="double" value="0.06"/><value type="double" value="0.06"/><value type="double" value="0.08"/><value type="double" value="0.50"/></property>'
 PIDS3=""; PAN3=""; PLUG3=""
