@@ -31,6 +31,12 @@ xset xsettings /Gtk/FontName string "Inter 10"
 xset xfwm4 /general/theme string "$THEME"
 xset xfwm4 /general/use_compositing bool false
 xset xfwm4 /general/workspace_count int 5
+xset xfwm4 /general/borderless_maximize bool true
+xset xfwm4 /general/tile_on_move bool true
+xset xfwm4 /general/snap_to_border bool true
+xset xfwm4 /general/snap_to_windows bool true
+xset xfwm4 /general/placement_mode string center
+xset xfwm4 /general/placement_ratio int 100
 xfconf-query -c xfwm4 -p /general/workspace_names -n -a -t string -s Home -t string -s Dev -t string -s Cyber -t string -s Media -t string -s Game
 for v in 3.0 4.0; do mkdir -p "$CFG/gtk-$v"
   printf '[Settings]\ngtk-application-prefer-dark-theme=1\ngtk-theme-name=%s\ngtk-icon-theme-name=Papirus-Dark\ngtk-font-name=Inter 10\n' "$THEME" > "$CFG/gtk-$v/settings.ini"; done
@@ -159,7 +165,7 @@ BG='<property name="background-style" type="uint" value="1"/><property name="bac
 PIDS3=""; PAN3=""; PLUG3=""
 if [ "$RAIL" = 1 ]; then
   PIDS3='<value type="int" value="3"/>'
-  PAN3="<property name=\"panel-3\" type=\"empty\"><property name=\"position\" type=\"string\" value=\"p=0;x=16;y=$RY\"/><property name=\"position-locked\" type=\"bool\" value=\"true\"/><property name=\"mode\" type=\"uint\" value=\"1\"/><property name=\"length\" type=\"uint\" value=\"$RPCT\"/><property name=\"length-adjust\" type=\"bool\" value=\"false\"/><property name=\"size\" type=\"uint\" value=\"56\"/><property name=\"icon-size\" type=\"uint\" value=\"32\"/><property name=\"plugin-ids\" type=\"array\"><value type=\"int\" value=\"40\"/><value type=\"int\" value=\"41\"/><value type=\"int\" value=\"42\"/></property>$BG</property>"
+  PAN3="<property name=\"panel-3\" type=\"empty\"><property name=\"position\" type=\"string\" value=\"p=1;x=0;y=$RY\"/><property name=\"position-locked\" type=\"bool\" value=\"true\"/><property name=\"mode\" type=\"uint\" value=\"1\"/><property name=\"length\" type=\"uint\" value=\"$RPCT\"/><property name=\"length-adjust\" type=\"bool\" value=\"false\"/><property name=\"size\" type=\"uint\" value=\"52\"/><property name=\"icon-size\" type=\"uint\" value=\"30\"/><property name=\"autohide-behavior\" type=\"uint\" value=\"1\"/><property name=\"plugin-ids\" type=\"array\"><value type=\"int\" value=\"40\"/><value type=\"int\" value=\"41\"/><value type=\"int\" value=\"42\"/></property>$BG</property>"
   PLUG3='<property name="plugin-40" type="string" value="whiskermenu"/><property name="plugin-41" type="string" value="separator"><property name="expand" type="bool" value="true"/><property name="style" type="uint" value="0"/></property><property name="plugin-42" type="string" value="actions"><property name="appearance" type="uint" value="0"/><property name="items" type="array"><value type="string" value="+shutdown"/></property></property>'
 fi
 xfce4-panel -q 2>/dev/null; sleep 1; pkill xfconfd 2>/dev/null; pkill plank 2>/dev/null; sleep 1
@@ -169,28 +175,21 @@ cat > "$CFG/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" <<EOF_X
 <channel name="xfce4-panel" version="1.0">
  <property name="configver" type="int" value="2"/>
  <property name="panels" type="array">
-  <value type="int" value="1"/><value type="int" value="2"/><value type="int" value="4"/>$PIDS3
+  <value type="int" value="1"/><value type="int" value="2"/>$PIDS3
   <property name="dark-mode" type="bool" value="true"/>
   <property name="panel-1" type="empty">
    <property name="position" type="string" value="p=6;x=0;y=0"/>
    <property name="position-locked" type="bool" value="true"/>
    <property name="length" type="uint" value="100"/><property name="size" type="uint" value="36"/>
-   <property name="plugin-ids" type="array"><value type="int" value="3"/><value type="int" value="7"/><value type="int" value="2"/><value type="int" value="4"/><value type="int" value="5"/><value type="int" value="6"/></property>
+   <property name="plugin-ids" type="array"><value type="int" value="3"/><value type="int" value="7"/><value type="int" value="2"/><value type="int" value="9"/><value type="int" value="8"/><value type="int" value="4"/><value type="int" value="5"/><value type="int" value="6"/></property>
    $BG
-  </property>
-  <property name="panel-4" type="empty">
-   <property name="position" type="string" value="p=0;x=$SX;y=46"/>
-   <property name="position-locked" type="bool" value="true"/>
-   <property name="length" type="uint" value="1"/><property name="length-adjust" type="bool" value="true"/>
-   <property name="size" type="uint" value="30"/>
-   <property name="plugin-ids" type="array"><value type="int" value="9"/></property>
-   <property name="background-style" type="uint" value="1"/><property name="background-rgba" type="array"><value type="double" value="0.06"/><value type="double" value="0.06"/><value type="double" value="0.08"/><value type="double" value="0.0"/></property>
   </property>
   <property name="panel-2" type="empty">
    <property name="position" type="string" value="p=10;x=0;y=0"/>
    <property name="position-locked" type="bool" value="true"/>
    <property name="length" type="uint" value="1"/><property name="length-adjust" type="bool" value="true"/>
    <property name="size" type="uint" value="52"/><property name="icon-size" type="uint" value="36"/>
+   <property name="autohide-behavior" type="uint" value="2"/>
    <property name="plugin-ids" type="array">$P2_IDS</property>
    $BG
   </property>
